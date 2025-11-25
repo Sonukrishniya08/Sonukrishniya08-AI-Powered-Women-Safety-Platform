@@ -1,18 +1,23 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
+// Ensure firebase.js exists in frontend/src/ before uncommenting
 import { storage, database } from './firebase'; 
 import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { ref as databaseRef, set } from "firebase/database"; 
+// Ensure App.css exists in frontend/src/ before uncommenting
 import './App.css';
-import FakeCall from './components/FakeCall';
+import Header from './Header'; 
+import FakeCall from './FakeCall'; 
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function App() {
-  const [showFakeCall, setShowFakeCall] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState({ message: "Say 'Help Me' to trigger the alert.", type: '' });
   const [isTracking, setIsTracking] = useState(false);
+  
+  // --- Fake Call States ---
+  const [showFakeCall, setShowFakeCall] = useState(false);
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -20,11 +25,13 @@ function App() {
   const commandTriggeredRef = useRef(false);
   const locationWatchIdRef = useRef(null);
 
-  // --- Fake Call Feature Functions ---
+  // --- Fake Call Functions ---
   const triggerFakeCall = () => {
     console.log("Fake call will trigger in 10 seconds...");
+    setStatus({ message: "Fake call scheduled in 10 seconds...", type: '' });
     setTimeout(() => {
       setShowFakeCall(true);
+      setStatus({ message: "Say 'Help Me' to trigger the alert.", type: '' }); // Reset status
     }, 10000);
   };
 
@@ -33,7 +40,18 @@ function App() {
     console.log("Fake call ended.");
   };
 
-  // --- This is the key fix ---
+  const stopLocationWatch = () => {
+    if (locationWatchIdRef.current) {
+      navigator.geolocation.clearWatch(locationWatchIdRef.current);
+      locationWatchIdRef.current = null;
+    }
+    setIsTracking(false);
+    setStatus({ message: "Live location sharing stopped.", type: '' });
+    setTimeout(() => {
+      setStatus({ message: "Say 'Help Me' to trigger the alert.", type: '' });
+    }, 3000);
+  };
+
   const captureAndUploadImage = async () => {
     return new Promise((resolve, reject) => {
       if (!videoRef.current || !canvasRef.current) {
@@ -69,9 +87,7 @@ function App() {
         }, 'image/jpeg');
       };
 
-      // The webcam stream might take a moment to be ready.
-      // We check if it has data. If not, we wait for the 'loadeddata' event.
-      if (video.readyState >= 3) { // readyState 3 or 4 means it has data
+      if (video.readyState >= 3) {
         captureFrame();
       } else {
         video.onloadeddata = () => {
@@ -79,18 +95,6 @@ function App() {
         };
       }
     });
-  };
-
-  const stopLocationWatch = () => {
-    if (locationWatchIdRef.current) {
-      navigator.geolocation.clearWatch(locationWatchIdRef.current);
-      locationWatchIdRef.current = null;
-    }
-    setIsTracking(false);
-    setStatus({ message: "Live location sharing stopped.", type: '' });
-    setTimeout(() => {
-      setStatus({ message: "Say 'Help Me' to trigger the alert.", type: '' });
-    }, 3000);
   };
 
   const sendAlert = useCallback(async (latitude, longitude) => {
@@ -156,7 +160,6 @@ function App() {
     }
   };
 
-  // This useEffect handles webcam start and location cleanup ONCE
   useEffect(() => {
     startWebcam();
     return () => {
@@ -166,12 +169,16 @@ function App() {
     };
   }, []);
 
-  // This useEffect ONLY controls the speech recognition lifecycle.
   useEffect(() => {
-    if (!SpeechRecognition) return;
+    if (!SpeechRecognition) {
+      console.error("Speech Recognition is not supported in this browser.");
+      return;
+    }
 
     if (isTracking) {
-      if (recognitionRef.current) recognitionRef.current.stop();
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
       return;
     }
 
@@ -181,6 +188,7 @@ function App() {
       recognition.continuous = true;
       recognition.interimResults = true;
       recognition.lang = 'en-US';
+
       recognition.onresult = (event) => {
         const transcript = Array.from(event.results).map(result => result[0]).map(result => result.transcript).join('');
         console.log("Transcript:", transcript);
@@ -195,13 +203,17 @@ function App() {
       recognition.onend = () => {
         try {
           if (!isTracking) recognition.start();
-        } catch(e) {/* ignore */}
+        } catch (e) {
+          /* ignore */
+        }
       };
     }
     
     try {
       recognitionRef.current.start();
-    } catch(e) {/* ignore */}
+    } catch (e) {
+      /* ignore */
+    }
 
     return () => {
       if (recognitionRef.current) {
@@ -211,7 +223,9 @@ function App() {
   }, [isTracking, isLoading, handleSOSClick]); 
 
   return (
-    <div className="App">
+    <div className="app-container">
+      <Header /> 
+      
       <video 
         ref={videoRef} 
         autoPlay 
@@ -226,14 +240,14 @@ function App() {
       ></video>
       <canvas ref={canvasRef} style={{ display: 'none' }}></canvas>
 
-      {/* Show Fake Call screen when active */}
+      {/* Show Fake Call screen when active - overlays everything */}
       {showFakeCall && <FakeCall onEndCall={handleEndCall} />}
-
-      <h1 className="title">SafeHer</h1>
       
+      <h1 className="title">Project V1</h1>
+
       {!isTracking ? (
         <button 
-          className="sos-button" 
+          className="app-button sos-button"
           onClick={handleSOSClick}
           disabled={isLoading}
         >
@@ -241,28 +255,33 @@ function App() {
         </button>
       ) : (
         <button 
-          className="reset-button stop-button"
+          className="app-button stop-button"
           onClick={stopLocationWatch}
         >
           Stop Sharing
         </button>
       )}
 
-      <p className={`status-message ${status.type}`}>
+      <p className={`status-message ${status.type === 'success' ? 'success' : status.type === 'error' ? 'error' : ''}`}>
         {status.message}
       </p>
 
-      <hr style={{width: '80%', margin: '40px 0'}}/>
-
-        {/* Fake Call Button and Text */}
-        <p>Click the button below to schedule a fake call in 10 seconds.</p>
-        <button 
-          onClick={triggerFakeCall} 
-          disabled={showFakeCall}
-          style={{ padding: '15px 30px', fontSize: '18px', cursor: 'pointer' }}
-        >
-          Activate Fake Call
-        </button>
+      {/* --- Fake Call Trigger --- */}
+      {!isTracking && (
+        <div style={{ width: '100%', maxWidth: '400px', marginTop: '2rem', textAlign: 'center' }}>
+          <hr style={{ width: '80%', margin: '20px auto', borderColor: 'var(--border-dark)' }}/>
+          <p style={{ color: 'var(--text-light)', marginBottom: '1rem' }}>
+            Click below to schedule a fake call in 10 seconds.
+          </p>
+          <button 
+            className="app-button white-button"
+            onClick={triggerFakeCall} 
+            disabled={showFakeCall}
+          >
+            Activate Fake Call
+          </button>
+        </div>
+      )}
     </div>
   );
 }

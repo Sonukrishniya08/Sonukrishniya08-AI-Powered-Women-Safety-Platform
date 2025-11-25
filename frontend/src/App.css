@@ -1,75 +1,371 @@
-/* src/App.css */
-body {
-    background-color: #121212;
-    color: white;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    text-align: center;
+/* --- Global Layouts --- */
+.app-container, .login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100vw;
+  min-height: 100vh;
+  padding: 20px;
+  box-sizing: border-box;
+  background-color: var(--background-dark);
 }
 
-.App {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+.auth-form, .profile-form, .volunteer-form {
+  background-color: var(--surface-dark);
+  padding: 2.5rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  margin-top: 1rem; /* Space below header */
 }
 
-.title {
-    font-size: 2.5rem;
-    margin-bottom: 2rem;
-    color: #e0e0e0;
+/* --- Header --- */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 400px; /* Constrain header width */
+  padding: 10px 0;
+  margin-bottom: 2rem;
 }
 
+.header-logo {
+  display: flex;
+  align-items: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-light);
+  text-decoration: none;
+}
+
+.header-logo img {
+  height: 40px;
+  margin-right: 10px;
+}
+
+.header-nav {
+  display: flex;
+  gap: 15px;
+}
+
+.header-nav-link {
+  color: var(--text-light);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 6px;
+  transition: background-color 0.3s ease;
+}
+
+.header-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+
+/* --- Titles & Headings --- */
+h1.title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--text-light);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* --- Inputs --- */
+.app-input {
+  width: 100%;
+  padding: 12px 15px;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-dark);
+  background-color: var(--background-dark);
+  color: var(--text-light);
+  font-size: 1.05rem;
+  box-sizing: border-box;
+}
+
+.app-input::placeholder {
+  color: #999;
+}
+
+.app-input:focus {
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.3);
+}
+
+/* --- Buttons --- */
+.app-button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  margin-top: 1rem;
+}
+
+/* Primary blue button */
+.primary-button {
+  background-color: var(--primary-blue);
+  color: var(--button-light);
+}
+
+.primary-button:hover {
+  background-color: var(--primary-blue-hover);
+  box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+}
+
+/* White button for main actions */
+.white-button {
+  background-color: var(--button-light);
+  color: var(--text-dark);
+}
+
+.white-button:hover {
+  background-color: var(--button-light-hover);
+  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.2);
+}
+
+.app-button:disabled {
+  background-color: #555;
+  color: #bbb;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* SOS Button - special styling */
 .sos-button {
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
-    background-color: #ff4136; /* Red */
-    border: none;
-    color: white;
-    font-size: 2.5rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.1s ease;
-    box-shadow: 0 8px 15px rgba(255, 65, 54, 0.4);
+  background-color: #dc3545; /* Red */
+  color: var(--button-light);
+  width: 180px; /* Bigger for mobile tap target */
+  height: 180px;
+  border-radius: 50%; /* Circle */
+  font-size: 2.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4);
+  border: 4px solid #f8d7da; /* Lighter red border for depth */
+  margin-top: 3rem;
+  animation: pulse 1.5s infinite;
 }
 
 .sos-button:hover {
-    background-color: #e60000;
-}
-
-.sos-button:active {
-    transform: scale(0.95);
+  background-color: #c82333;
+  box-shadow: 0 10px 25px rgba(220, 53, 69, 0.5);
 }
 
 .sos-button:disabled {
-    background-color: #888;
-    cursor: not-allowed;
-    box-shadow: none;
+  background-color: #7a232e;
+  color: #ccc;
+  border-color: #7a232e;
+  box-shadow: none;
+  animation: none;
 }
 
-.status-message {
-    margin-top: 2rem;
-    font-size: 1.2rem;
-    height: 30px; /* Reserve space to prevent layout shift */
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4); }
+  50% { transform: scale(1.05); box-shadow: 0 12px 30px rgba(220, 53, 69, 0.6); }
+  100% { transform: scale(1); box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4); }
 }
 
-.success {
-    color: #2ecc40; /* Green */
-}
-
-.error {
-    color: #ff4136; /* Red */
-}
-
+/* Stop Sharing Button - a different style */
 .stop-button {
-  background-color: #ff4136; /* Red */
+  background-color: #6c757d; /* Grey */
+  color: var(--button-light);
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  margin-top: 3rem;
 }
 
 .stop-button:hover {
-  background-color: #e60000;
+  background-color: #5a6268;
+}
+
+/* --- Status Messages --- */
+.status-message {
+  font-size: 1rem;
+  height: 20px; /* Reserve space */
+  margin-top: 1rem;
+  color: var(--text-light); /* Default */
+}
+
+.status-message.success {
+  color: var(--status-success);
+}
+
+.status-message.error {
+  color: var(--status-error);
+}
+
+/* --- Text Links --- */
+.text-link {
+  color: var(--primary-blue);
+  text-decoration: none;
+  font-weight: 500;
+  margin-top: 1.5rem;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+/* --- Responsive Adjustments (Mobile-first, so this is for smaller screens) --- */
+@media (max-width: 600px) {
+  h1.title {
+    font-size: 2rem;
+  }
+
+  .auth-form, .profile-form, .volunteer-form {
+    padding: 2rem 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .sos-button, .stop-button {
+    width: 160px;
+    height: 160px;
+    font-size: 2.2rem;
+  }
+}
+
+/* --- Add this to the bottom of App.css --- */
+
+.fakecall-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(180deg, #2a2a2a 0%, #121212 100%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 50px 20px;
+  box-sizing: border-box;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fakecall-caller-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.fakecall-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: bold;
+  color: var(--text-light);
+  margin-bottom: 1.5rem;
+}
+
+.fakecall-name {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+}
+
+.fakecall-status {
+  font-size: 1.2rem;
+  color: #aaa;
+}
+
+.fakecall-actions {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  max-width: 350px;
+}
+
+.fakecall-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: none;
+  background: none;
+  color: var(--text-light);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.fakecall-button .icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+}
+
+.fakecall-decline {
+  background-color: #dc3545; /* Red */
+}
+
+.fakecall-accept {
+  background-color: #28a745; /* Green */
+}
+
+/* Button to trigger the fake call on App.js */
+.utility-button-row {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  margin-top: 2rem;
+}
+
+.utility-button {
+  background-color: var(--surface-dark);
+  color: var(--text-light);
+  border: 1px solid var(--border-dark);
+  padding: 1rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  min-width: 140px;
+  text-align: center;
+}
+
+.utility-button:hover {
+  background-color: #333;
 }

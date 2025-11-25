@@ -1,13 +1,46 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --background-dark: #121212; /* Very dark, almost black */
+  --surface-dark: #1D1D1D;   /* Slightly lighter than background */
+  --primary-blue: #007bff;
+  --primary-blue-hover: #0056b3;
+  --text-light: #E0E0E0;    /* Off-white for readability */
+  --text-dark: #333;
+  --button-light: #FFFFFF;
+  --button-light-hover: #F0F0F0;
+  --status-success: #28a745;
+  --status-error: #dc3545;
+  --border-dark: #333333;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif; /* Use Poppins for a modern look */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--background-dark);
+  color: var(--text-light); /* Default text color */
+  overflow-x: hidden; /* Prevent horizontal scrolling */
+}
+
+/* Base styles for buttons, inputs, links to ensure consistency */
+button, input, select, textarea {
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-light);
+}
+
+a {
+  color: var(--primary-blue);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: var(--primary-blue-hover);
+}
+
+/* Remove default focus outlines for a cleaner look, add custom ones where needed */
+*:focus {
+  outline: none;
 }

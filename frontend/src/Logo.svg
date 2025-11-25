@@ -1,0 +1,15 @@
+<svg viewBox="0 0 160 40" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFFFFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#E0E0E0;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <text x="50" y="30" font-family="Poppins, sans-serif" font-size="28" font-weight="700" fill="url(#logoGradient)">
+    SafeHer
+  </text>
+  <path d="M20 5 L5 15 V 30 C5 35 8 38 10 38 H 30 C 35 38 38 35 38 30 V 15 L 20 5Z" fill="#FFFFFF" stroke="#121212" stroke-width="2"/>
+  <path d="M17 15 H 23 V 30 H 17 V 15Z" fill="#121212"/>
+  <path d="M12 23 H 17 V 30 H 12 V 23Z" fill="#121212"/>
+  <path d="M23 23 H 28 V 30 H 23 V 23Z" fill="#121212"/>
+</svg>
