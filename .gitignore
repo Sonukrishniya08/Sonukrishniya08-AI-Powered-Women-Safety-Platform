@@ -1,3 +1,9 @@
+# Google Cloud credentials
+serviceAccountKey.json
+backend/serviceAccountKey.json
+
+
+
 # =========================
 # Node.js Dependencies
 # =========================
