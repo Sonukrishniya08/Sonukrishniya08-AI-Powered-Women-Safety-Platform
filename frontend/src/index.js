@@ -1,15 +1,8 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import './index.css';
+import React from "react";
+import ReactDOM from "react-dom/client";
 
-// Import all our page components
-import App from './App';
-import Tracker from './Tracker';
-import Login from './Login';
-import Signup from './Signup'; 
-import Profile from './Profile'; 
-import FakeCall from './FakeCall'; // <-- 1. Import FakeCall
-import ProtectedRoute from './ProtectedRoute'; 
+import "./index.css";
+import "./App.css";
 
 import {
   BrowserRouter,
@@ -17,26 +10,43 @@ import {
   Route,
 } from "react-router-dom";
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
+import Login from "./Login";
+import Signup from "./Signup";
+import App from "./App";
+import Profile from "./Profile";
+import EmergencyContacts from "./EmergencyContacts";
+import SafePlaces from "./SafePlaces";
+import Tracker from "./Tracker";
+import FakeCall from "./FakeCall";
+import ProtectedRoute from "./ProtectedRoute";
+import AiChat from "./AiChat";
+import Settings from "./Settings";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+
 root.render(
+  <div className="mobile-frame">
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
-        {/* Route 1: The Login Page */}
+        {/* Public */}
         <Route path="/" element={<Login />} />
-
-        {/* Route 2: The Signup Page */}
         <Route path="/signup" element={<Signup />} />
 
-        {/* Route 3: Protected Pages */}
+        {/* Protected */}
         <Route element={<ProtectedRoute />}>
           <Route path="/app" element={<App />} />
-          <Route path="/track/:sessionId" element={<Tracker />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/fakecall" element={<FakeCall />} /> {/* <-- 2. Add the route */}
+          <Route path="/emergency-contacts" element={<EmergencyContacts />} />
+          <Route path="/safe-places" element={<SafePlaces />} />
+          <Route path="/track/:sessionId" element={<Tracker />} />
+          {/* FakeCall is normally opened as overlay from App, but route kept if needed */}
+          <Route path="/fakecall" element={<FakeCall onEndCall={() => window.history.back()} />} />
+          <Route path="/ai" element={<AiChat />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
-        
       </Routes>
     </BrowserRouter>
   </React.StrictMode>
+  </div>
 );

@@ -1,36 +1,44 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { auth, database } from './firebase';
-import { ref, onValue, update, remove, set } from "firebase/database"; // Import set and remove
-import { onAuthStateChanged } from 'firebase/auth'; 
-import { Link } from 'react-router-dom';
-import Header from './Header';
-import { geohashForLocation } from 'geofire-common'; // Import GeoFire
+import React, { useState, useEffect, useRef } from "react";
+import { auth, database } from "./firebase";
+import { ref, onValue, update, remove, set } from "firebase/database";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
+import { geohashForLocation } from "geofire-common";
 
 function Profile() {
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState({ message: '', type: '' });
+  const [status, setStatus] = useState({ message: "", type: "" });
   const [user, setUser] = useState(null);
-  const [userRole, setUserRole] = useState('user');
-
-  // --- New state for volunteers ---
+  const [userRole, setUserRole] = useState("user");
   const [isOnDuty, setIsOnDuty] = useState(false);
-  // This ref will hold the ID of our location "watch" so we can stop it later
-  const locationWatchIdRef = useRef(null);
 
-  // Effect to load user profile
+  const locationWatchIdRef = useRef(null);
+  const navigate = useNavigate();
+
+  // ============================================================
+  // LOAD USER DATA + onDuty state
+  // ============================================================
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        const userRef = ref(database, 'users/' + currentUser.uid);
-        
+
+        const userRef = ref(database, "users/" + currentUser.uid);
+
         onValue(userRef, (snapshot) => {
-          const data = snapshot.val();
-          if (data) {
-            if (data.phone) setPhoneNumber(data.phone.replace('+91', ''));
-            if (data.role) setUserRole(data.role);
+          const data = snapshot.val() || {};
+
+          if (data.phone) setPhoneNumber(data.phone.replace("+91", ""));
+          if (data.role) setUserRole(data.role);
+
+          // Load persisted onDuty state
+          if (data.onDuty === true) {
+            setIsOnDuty(true);
+          } else {
+            setIsOnDuty(false);
           }
+
           setLoading(false);
         });
       } else {
@@ -38,190 +46,521 @@ function Profile() {
         setLoading(false);
       }
     });
+
     return () => unsubscribe();
   }, []);
 
-  // --- New Effect to handle "On-Duty" logic ---
+  // ============================================================
+  // HANDLE ON-DUTY / LOCATION SHARING
+  // ============================================================
   useEffect(() => {
-    // This effect runs whenever the isOnDuty state or user changes
-    if (isOnDuty && user && userRole === 'volunteer') {
-      // User toggled ON
-      console.log('Going on-duty. Starting location watch...');
-      setStatus({ message: 'Going on-duty...', type: '' });
+    if (!user || userRole !== "volunteer") return;
 
+    const uid = user.uid;
+
+    if (isOnDuty) {
+      // Save onDuty = true
+      update(ref(database, "users/" + uid), { onDuty: true });
+
+      setStatus({ message: "Going on-duty...", type: "" });
+
+      // Start GPS tracking
       locationWatchIdRef.current = navigator.geolocation.watchPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          const lat = latitude;
-          const lng = longitude;
-          
-          // Calculate the geohash for the query
-          const hash = geohashForLocation([lat, lng]);
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const hash = geohashForLocation([latitude, longitude]);
 
-          // Get the user's UID to use as the key
-          const uid = auth.currentUser.uid;
+          const volRef = ref(database, "volunteer_locations/" + uid);
 
-          // Write location and geohash to the new table
-          const volunteerLocationRef = ref(database, 'volunteer_locations/' + uid);
-          set(volunteerLocationRef, {
-            lat: lat,
-            lng: lng,
+          set(volRef, {
+            lat: latitude,
+            lng: longitude,
             geohash: hash,
-            updatedAt: Date.now()
+            updatedAt: Date.now(),
           });
-          setStatus({ message: 'You are on-duty and sharing your location.', type: 'success' });
+
+          setStatus({
+            message: "You are on-duty and sharing your location.",
+            type: "success",
+          });
         },
-        (error) => {
-          console.error("Error watching position:", error);
-          setStatus({ message: 'Could not get location. Please enable GPS.', type: 'error' });
-          setIsOnDuty(false); // Toggle off if we can't get location
+        (err) => {
+          console.error("GPS error:", err);
+          setStatus({
+            message: "Enable GPS for volunteering.",
+            type: "error",
+          });
+
+          // Set back to off
+          setIsOnDuty(false);
+          update(ref(database, "users/" + uid), { onDuty: false });
         },
         { enableHighAccuracy: true }
       );
     } else {
-      // User toggled OFF
-      console.log('Going off-duty. Stopping location watch.');
+      // OFF-DUTY — Stop GPS + Remove location + Save offDuty
+      update(ref(database, "users/" + user.uid), { onDuty: false });
+
       if (locationWatchIdRef.current) {
         navigator.geolocation.clearWatch(locationWatchIdRef.current);
         locationWatchIdRef.current = null;
       }
-      
-      // Remove their location from the database
-      if (user) {
-        const volunteerLocationRef = ref(database, 'volunteer_locations/' + user.uid);
-        remove(volunteerLocationRef);
-      }
+
+      remove(ref(database, "volunteer_locations/" + user.uid));
+
+      setStatus({
+        message: "You are off-duty.",
+        type: "",
+      });
     }
 
-    // Cleanup function when component unmounts
     return () => {
       if (locationWatchIdRef.current) {
         navigator.geolocation.clearWatch(locationWatchIdRef.current);
       }
     };
-  }, [isOnDuty, user, userRole]); // Dependencies for this effect
+  }, [isOnDuty, user, userRole]);
 
+  // ============================================================
+  // SAVE PROFILE
+  // ============================================================
   const handleSave = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setStatus({ message: 'Saving...', type: '' });
+    setStatus({ message: "Saving...", type: "" });
 
     if (phoneNumber.length !== 10) {
-      setStatus({ message: 'Please enter a valid 10-digit phone number.', type: 'error' });
+      setStatus({
+        message: "Enter a valid 10-digit number.",
+        type: "error",
+      });
       setLoading(false);
       return;
     }
 
     try {
-      const userRef = ref(database, 'users/' + user.uid);
-      await update(userRef, {
+      await update(ref(database, "users/" + user.uid), {
         phone: "+91" + phoneNumber,
-        email: user.email 
+        email: user.email,
       });
-      setStatus({ message: 'Profile saved successfully!', type: 'success' });
+
+      setStatus({ message: "Profile saved!", type: "success" });
     } catch (error) {
-      console.error("Error saving profile:", error);
-      setStatus({ message: 'Failed to save profile.', type: 'error' });
+      console.error("Save error:", error);
+      setStatus({ message: "Failed to save.", type: "error" });
     }
+
     setLoading(false);
   };
 
+  // ============================================================
+  // BECOME VOLUNTEER
+  // ============================================================
   const handleBecomeVolunteer = async () => {
-    if (!window.confirm("Are you sure you want to register as a volunteer? This means you may be alerted to nearby emergencies.")) {
-      return;
-    }
-    
+    if (!window.confirm("Register as volunteer?")) return;
+
     setLoading(true);
-    setStatus({ message: 'Registering as volunteer...', type: '' });
+
     try {
-      const userRef = ref(database, 'users/' + user.uid);
-      await update(userRef, { role: "volunteer" });
+      await update(ref(database, "users/" + user.uid), { role: "volunteer" });
       setUserRole("volunteer");
-      setStatus({ message: 'You are now registered as a volunteer!', type: 'success' });
-    } catch (error) {
-      console.error("Error registering volunteer:", error);
-      setStatus({ message: 'Volunteer registration failed.', type: 'error' });
+
+      setStatus({
+        message: "You are now a volunteer!",
+        type: "success",
+      });
+    } catch (err) {
+      console.error(err);
+      setStatus({
+        message: "Volunteer registration failed.",
+        type: "error",
+      });
     }
+
     setLoading(false);
+  };
+
+  // ============================================================
+  // LOGOUT
+  // ============================================================
+  const handleLogout = () => {
+    signOut(auth).then(() => navigate("/"));
   };
 
   if (loading && !user) {
-    return <div className="app-container" style={{ justifyContent: 'center' }}>Loading...</div>;
+    return (
+      <div className="screen-pink-bg center-text">
+        <p className="auth-status">Loading...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="app-container">
-      <Header />
-      <form className="profile-form" onSubmit={handleSave}>
-        <h1 className="title" style={{ fontSize: '1.8rem' }}>Your Profile</h1>
-        
-        <h2>Email (read-only)</h2>
-        <input
-          type="email"
-          className="app-input"
-          value={user ? user.email : ''}
-          disabled
-        />
-        
-        <h2>Phone Number</h2>
-        <input
-          type="tel"
-          className="app-input"
-          value={phoneNumber}
-          onChange={(e) => setPhoneNumber(e.target.value)}
-          placeholder="9876543210 (for alerts)"
-          required
-        />
-
-        <button className="app-button primary-button" type="submit" disabled={loading}>
-          {loading ? 'Saving...' : 'Save Profile'}
-        </button>
-        
-        <p className={`status-message ${status.type === 'success' ? 'success' : status.type === 'error' ? 'error' : ''}`}>
-          {status.message}
-        </p>
-      </form>
-
-      {userRole === 'user' && (
-        <div className="volunteer-form">
-          <h1 className="title" style={{ fontSize: '1.5rem' }}>Join the Safety Network</h1>
-          <p style={{ color: 'var(--text-light)', marginBottom: '1rem' }}>
-            Help others in your community by registering as a trusted volunteer.
-          </p>
-          <button className="app-button white-button" onClick={handleBecomeVolunteer} disabled={loading}>
-            Become a Volunteer
-          </button>
+    <div className="screen-pink-bg profile-screen">
+      {/* main card */}
+      <div className="profile-card-pink">
+        <div className="profile-avatar-circle">
+          <span>👩</span>
         </div>
-      )}
 
-      {/* --- THIS BOX IS UPDATED --- */}
-      {userRole === 'volunteer' && (
-         <div className="volunteer-form" style={{ borderColor: 'var(--status-success)', borderWidth: '1px', borderStyle: 'solid', padding: '1.5rem' }}>
-          <h1 className="title" style={{ fontSize: '1.5rem' }}>You are a Volunteer!</h1>
-          
-          {/* --- NEW TOGGLE SWITCH --- */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', marginTop: '1rem' }}>
-            <label htmlFor="onDutyToggle" style={{ fontWeight: '600', fontSize: '1.1rem' }}>
-              Go On-Duty:
-            </label>
-            <input 
-              type="checkbox" 
-              id="onDutyToggle"
-              checked={isOnDuty}
-              onChange={(e) => setIsOnDuty(e.target.checked)}
-              style={{ width: '20px', height: '20px' }}
+        <h2 className="profile-name">{user?.email?.split("@")[0]}</h2>
+        <p className="profile-id-text">
+          {user?.email}
+          <br />+91 {phoneNumber}
+        </p>
+
+        <form className="profile-edit-form" onSubmit={handleSave}>
+          <label className="auth-label">Update Phone Number</label>
+
+          <div className="auth-input-wrapper">
+            <span className="auth-input-icon">📱</span>
+            <input
+              type="tel"
+              className="auth-input-pink"
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              placeholder="9876543210"
             />
           </div>
-          {/* -------------------- */}
-          
-        </div>
-      )}
 
-      <Link to="/app" className="text-link" style={{ marginTop: '0.5rem', marginBottom: '2rem' }}>
-        Back to App
-      </Link>
+          <button className="auth-primary-btn" disabled={loading}>
+            {loading ? "Saving..." : "Save Profile"}
+          </button>
+        </form>
+
+        <p
+          className={
+            "auth-status " +
+            (status.type === "success"
+              ? "success"
+              : status.type === "error"
+              ? "error"
+              : "")
+          }
+        >
+          {status.message}
+        </p>
+      </div>
+
+      {/* menu */}
+      <div className="profile-menu-card">
+        <button className="profile-menu-item" onClick={() => navigate("/app")}>
+          🏠 Home Page
+        </button>
+        <button className="profile-menu-item">📘 How to Use</button>
+        <button className="profile-menu-item">💬 Feedback</button>
+        <button className="profile-menu-item">⚖️ Legal</button>
+        <button className="profile-menu-item">📤 Share</button>
+
+        {userRole === "user" && (
+          <button
+            className="profile-menu-item accent"
+            onClick={handleBecomeVolunteer}
+          >
+            🤝 Become a Volunteer
+          </button>
+        )}
+
+        {userRole === "volunteer" && (
+          <div className="profile-volunteer-toggle">
+            <span>On-Duty Volunteer</span>
+
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={isOnDuty}
+                onChange={(e) => setIsOnDuty(e.target.checked)}
+              />
+              <span className="slider round" />
+            </label>
+          </div>
+        )}
+
+        <button
+          className="profile-menu-item accent"
+          onClick={() => navigate("/emergency-contacts")}
+        >
+          👥 Emergency Contacts
+        </button>
+
+        <button className="profile-logout-btn" onClick={handleLogout}>
+          Log Out
+        </button>
+      </div>
     </div>
   );
 }
 
 export default Profile;
+
+
+
+// import React, { useState, useEffect, useRef } from "react";
+// import { auth, database } from "./firebase";
+// import { ref, onValue, update, remove, set,onValue } from "firebase/database";
+// import { onAuthStateChanged, signOut } from "firebase/auth";
+// import { useNavigate } from "react-router-dom";
+// import { geohashForLocation } from "geofire-common";
+
+// function Profile() {
+//   const [phoneNumber, setPhoneNumber] = useState("");
+//   const [loading, setLoading] = useState(true);
+//   const [status, setStatus] = useState({ message: "", type: "" });
+//   const [user, setUser] = useState(null);
+//   const [userRole, setUserRole] = useState("user");
+//   const [isOnDuty, setIsOnDuty] = useState(false);
+//   const locationWatchIdRef = useRef(null);
+//   const navigate = useNavigate();
+
+//   // Load user + profile
+//   useEffect(() => {
+//     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+//       if (currentUser) {
+//         setUser(currentUser);
+//         const userRef = ref(database, "users/" + currentUser.uid);
+
+//         onValue(userRef, (snapshot) => {
+//           const data = snapshot.val();
+//           if (data) {
+//             if (data.phone) setPhoneNumber(data.phone.replace("+91", ""));
+//             if (data.role) setUserRole(data.role);
+//           }
+//           setLoading(false);
+//         });
+//       } else {
+//         setUser(null);
+//         setLoading(false);
+//       }
+//     });
+//     return () => unsubscribe();
+//   }, []);
+
+//   // On-duty logic for volunteers
+//   useEffect(() => {
+//     if (isOnDuty && user && userRole === "volunteer") {
+//       setStatus({ message: "Going on-duty...", type: "" });
+
+//       locationWatchIdRef.current = navigator.geolocation.watchPosition(
+//         (position) => {
+//           const { latitude, longitude } = position.coords;
+//           const hash = geohashForLocation([latitude, longitude]);
+//           const uid = auth.currentUser.uid;
+
+//           const volunteerLocationRef = ref(
+//             database,
+//             "volunteer_locations/" + uid
+//           );
+//           set(volunteerLocationRef, {
+//             lat: latitude,
+//             lng: longitude,
+//             geohash: hash,
+//             updatedAt: Date.now(),
+//           });
+//           setStatus({
+//             message: "You are on-duty and sharing your location.",
+//             type: "success",
+//           });
+//         },
+//         (error) => {
+//           console.error("Error watching position:", error);
+//           setStatus({
+//             message: "Could not get location. Please enable GPS.",
+//             type: "error",
+//           });
+//           setIsOnDuty(false);
+//         },
+//         { enableHighAccuracy: true }
+//       );
+//     } else {
+//       if (locationWatchIdRef.current) {
+//         navigator.geolocation.clearWatch(locationWatchIdRef.current);
+//         locationWatchIdRef.current = null;
+//       }
+//       if (user) {
+//         const volunteerLocationRef = ref(
+//           database,
+//           "volunteer_locations/" + user.uid
+//         );
+//         remove(volunteerLocationRef);
+//       }
+//     }
+
+//     return () => {
+//       if (locationWatchIdRef.current) {
+//         navigator.geolocation.clearWatch(locationWatchIdRef.current);
+//       }
+//     };
+//   }, [isOnDuty, user, userRole]);
+
+//   const handleSave = async (e) => {
+//     e.preventDefault();
+//     setLoading(true);
+//     setStatus({ message: "Saving...", type: "" });
+
+//     if (phoneNumber.length !== 10) {
+//       setStatus({
+//         message: "Please enter a valid 10-digit phone number.",
+//         type: "error",
+//       });
+//       setLoading(false);
+//       return;
+//     }
+
+//     try {
+//       const userRef = ref(database, "users/" + user.uid);
+//       await update(userRef, {
+//         phone: "+91" + phoneNumber,
+//         email: user.email,
+//       });
+//       setStatus({ message: "Profile saved successfully!", type: "success" });
+//     } catch (error) {
+//       console.error("Error saving profile:", error);
+//       setStatus({ message: "Failed to save profile.", type: "error" });
+//     }
+//     setLoading(false);
+//   };
+
+//   const handleBecomeVolunteer = async () => {
+//     if (
+//       !window.confirm(
+//         "Register as volunteer? You may be alerted to nearby emergencies."
+//       )
+//     ) {
+//       return;
+//     }
+
+//     setLoading(true);
+//     setStatus({ message: "Registering as volunteer...", type: "" });
+//     try {
+//       const userRef = ref(database, "users/" + user.uid);
+//       await update(userRef, { role: "volunteer" });
+//       setUserRole("volunteer");
+//       setStatus({
+//         message: "You are now registered as a volunteer!",
+//         type: "success",
+//       });
+//     } catch (error) {
+//       console.error("Error registering volunteer:", error);
+//       setStatus({ message: "Volunteer registration failed.", type: "error" });
+//     }
+//     setLoading(false);
+//   };
+
+//   const handleLogout = () => {
+//     signOut(auth)
+//       .then(() => navigate("/"))
+//       .catch((err) => console.error("Logout error:", err));
+//   };
+
+//   if (loading && !user) {
+//     return (
+//       <div className="screen-pink-bg center-text">
+//         <p className="auth-status">Loading...</p>
+//       </div>
+//     );
+//   }
+
+//   return (
+//     <div className="screen-pink-bg profile-screen">
+//       {/* main pink rounded card */}
+//       <div className="profile-card-pink">
+//         <div className="profile-avatar-circle">
+//           <span>👩</span>
+//         </div>
+//         <h2 className="profile-name">
+//           {user?.email?.split("@")[0] || "User"}
+//         </h2>
+//         <p className="profile-id-text">
+//           {user?.email}
+//           <br />
+//           +91 {phoneNumber || "Phone not set"}
+//         </p>
+
+//         <form className="profile-edit-form" onSubmit={handleSave}>
+//           <label className="auth-label">Update Phone Number</label>
+//           <div className="auth-input-wrapper">
+//             <span className="auth-input-icon">📱</span>
+//             <input
+//               type="tel"
+//               className="auth-input-pink"
+//               value={phoneNumber}
+//               onChange={(e) => setPhoneNumber(e.target.value)}
+//               placeholder="9876543210"
+//               required
+//             />
+//           </div>
+
+//           <button
+//             type="submit"
+//             className="auth-primary-btn"
+//             disabled={loading}
+//           >
+//             {loading ? "Saving..." : "Save Profile"}
+//           </button>
+//         </form>
+
+//         <p
+//           className={
+//             "auth-status " +
+//             (status.type === "success"
+//               ? "success"
+//               : status.type === "error"
+//               ? "error"
+//               : "")
+//           }
+//         >
+//           {status.message}
+//         </p>
+//       </div>
+
+//       {/* Menu style like screenshot */}
+//       <div className="profile-menu-card">
+//         <button
+//           className="profile-menu-item"
+//           onClick={() => navigate("/app")}
+//         >
+//           🏠 Home Page
+//         </button>
+//         <button className="profile-menu-item">📘 How to Use</button>
+//         <button className="profile-menu-item">💬 Feedback</button>
+//         <button className="profile-menu-item">⚖️ Legal</button>
+//         <button className="profile-menu-item">📤 Share</button>
+
+//         {userRole === "user" && (
+//           <button
+//             className="profile-menu-item accent"
+//             onClick={handleBecomeVolunteer}
+//             disabled={loading}
+//           >
+//             🤝 Become a Volunteer
+//           </button>
+//         )}
+
+//         {userRole === "volunteer" && (
+//           <div className="profile-volunteer-toggle">
+//             <span>On-Duty Volunteer</span>
+//             <label className="switch">
+//               <input
+//                 type="checkbox"
+//                 checked={isOnDuty}
+//                 onChange={(e) => setIsOnDuty(e.target.checked)}
+//               />
+//               <span className="slider round" />
+//             </label>
+//           </div>
+//         )}
+
+//         <button
+//           className="profile-menu-item accent"
+//           onClick={() => navigate("/emergency-contacts")}
+//         >👥 Emergency Contacts </button>
+
+//         <button className="profile-logout-btn" onClick={handleLogout}>
+//           Log Out
+//         </button>
+//       </div>
+//     </div>
+//   );
+// }
+
+// export default Profile;

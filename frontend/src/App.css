@@ -1,371 +1,1373 @@
-/* --- Global Layouts --- */
-.app-container, .login-container {
+/* ==========================================================
+   GLOBAL RESET + MOBILE-BOUNCE + SAFE AREA
+========================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  background: #000;
+}
+
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* ==========================================================
+   MOBILE FRAME (Always ~380px "phone" width)
+========================================================== */
+
+.mobile-frame {
+  width: 380px;
+  max-width: 380px;
+  min-width: 380px;
+  height: 100vh;
+  margin: 0 auto;
+  background: #fff;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+}
+
+/* Inside frame: scrollable app */
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+  background: #fff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100vw;
+  overflow-y: auto;
+  padding-bottom: 100px; /* space above bottom nav */
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch; /* bounce scroll */
+}
+
+/* ==========================================================
+   AUTH SCREENS (LOGIN / SIGNUP)
+========================================================== */
+
+/* Global Pink Screen Background */
+.screen-pink-bg {
   min-height: 100vh;
-  padding: 20px;
-  box-sizing: border-box;
-  background-color: var(--background-dark);
-}
-
-.auth-form, .profile-form, .volunteer-form {
-  background-color: var(--surface-dark);
-  padding: 2.5rem 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
   width: 100%;
-  max-width: 400px;
-  text-align: center;
-  margin-top: 1rem; /* Space below header */
-}
-
-/* --- Header --- */
-.app-header {
+  background: linear-gradient(145deg, #f7d6e4 0%, #fcbbcc 50%, #feb0c7 100%);
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  width: 100%;
-  max-width: 400px; /* Constrain header width */
-  padding: 10px 0;
-  margin-bottom: 2rem;
-}
-
-.header-logo {
-  display: flex;
-  align-items: center;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text-light);
-  text-decoration: none;
-}
-
-.header-logo img {
-  height: 40px;
-  margin-right: 10px;
-}
-
-.header-nav {
-  display: flex;
-  gap: 15px;
-}
-
-.header-nav-link {
-  color: var(--text-light);
-  text-decoration: none;
-  font-weight: 500;
-  padding: 5px 10px;
-  border-radius: 6px;
-  transition: background-color 0.3s ease;
-}
-
-.header-nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-
-/* --- Titles & Headings --- */
-h1.title {
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: var(--text-light);
-  margin-bottom: 0.5rem;
-}
-
-h2 {
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: var(--text-light);
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-}
-
-/* --- Inputs --- */
-.app-input {
-  width: 100%;
-  padding: 12px 15px;
-  margin-top: 0.5rem;
-  margin-bottom: 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-dark);
-  background-color: var(--background-dark);
-  color: var(--text-light);
-  font-size: 1.05rem;
+  justify-content: center;
+  padding: 24px 16px;
   box-sizing: border-box;
 }
 
-.app-input::placeholder {
-  color: #999;
+/* faint stack behind auth card like sample */
+.auth-stack-bg {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 70%;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 40px;
+  filter: blur(2px);
+  z-index: 0;
 }
 
-.app-input:focus {
-  border-color: var(--primary-blue);
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.3);
-}
-
-/* --- Buttons --- */
-.app-button {
+/* Auth Cards (Login + Signup) */
+.auth-card {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  padding: 14px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1.15rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
-  margin-top: 1rem;
+  max-width: 380px;
+  background: linear-gradient(180deg, #ff6a94 0%, #ff547f 80%);
+  border-radius: 40px;
+  padding: 28px 22px 26px;
+  box-shadow: 0 18px 40px rgba(255, 0, 79, 0.35);
+  color: #ffeef4;
+  text-align: left;
 }
 
-/* Primary blue button */
-.primary-button {
-  background-color: var(--primary-blue);
-  color: var(--button-light);
-}
-
-.primary-button:hover {
-  background-color: var(--primary-blue-hover);
-  box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
-}
-
-/* White button for main actions */
-.white-button {
-  background-color: var(--button-light);
-  color: var(--text-dark);
-}
-
-.white-button:hover {
-  background-color: var(--button-light-hover);
-  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.2);
-}
-
-.app-button:disabled {
-  background-color: #555;
-  color: #bbb;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-/* SOS Button - special styling */
-.sos-button {
-  background-color: #dc3545; /* Red */
-  color: var(--button-light);
-  width: 180px; /* Bigger for mobile tap target */
-  height: 180px;
-  border-radius: 50%; /* Circle */
-  font-size: 2.5rem;
-  font-weight: 700;
+.auth-logo-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4);
-  border: 4px solid #f8d7da; /* Lighter red border for depth */
-  margin-top: 3rem;
-  animation: pulse 1.5s infinite;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.sos-button:hover {
-  background-color: #c82333;
-  box-shadow: 0 10px 25px rgba(220, 53, 69, 0.5);
-}
-
-.sos-button:disabled {
-  background-color: #7a232e;
-  color: #ccc;
-  border-color: #7a232e;
-  box-shadow: none;
-  animation: none;
-}
-
-@keyframes pulse {
-  0% { transform: scale(1); box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4); }
-  50% { transform: scale(1.05); box-shadow: 0 12px 30px rgba(220, 53, 69, 0.6); }
-  100% { transform: scale(1); box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4); }
-}
-
-/* Stop Sharing Button - a different style */
-.stop-button {
-  background-color: #6c757d; /* Grey */
-  color: var(--button-light);
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  font-size: 1.8rem;
+.auth-app-name {
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  margin-top: 3rem;
-}
-
-.stop-button:hover {
-  background-color: #5a6268;
-}
-
-/* --- Status Messages --- */
-.status-message {
   font-size: 1rem;
-  height: 20px; /* Reserve space */
-  margin-top: 1rem;
-  color: var(--text-light); /* Default */
 }
 
-.status-message.success {
-  color: var(--status-success);
+.auth-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 12px;
 }
 
-.status-message.error {
-  color: var(--status-error);
+.auth-form-pink {
+  margin-top: 6px;
 }
 
-/* --- Text Links --- */
-.text-link {
-  color: var(--primary-blue);
-  text-decoration: none;
-  font-weight: 500;
-  margin-top: 1.5rem;
+/* labels + inputs */
+.auth-label {
+  display: block;
+  font-size: 0.9rem;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  opacity: 0.9;
 }
 
-.text-link:hover {
+.auth-input-wrapper {
+  display: flex;
+  align-items: center;
+  background: rgb(255, 255, 255);
+  border-radius: 16px;
+  padding: 9px 12px;
+  margin-bottom: 6px;
+}
+
+.auth-input-icon {
+  font-size: 1.1rem;
+  margin-right: 6px;
+  opacity: 0.9;
+}
+
+.auth-input-pink {
+  flex: 1;
+  border: none;
+  background-color:white;
+  color: #242424;
+  font-size: 0.95rem;
+}
+
+.auth-input-pink::placeholder {
+  color: #6a6a6a;
+}
+
+.auth-input-pink:focus {
+  outline: none;
+}
+
+/* main CTA button */
+.auth-primary-btn {
+  margin-top: 14px;
+  width: 100%;
+  border: none;
+  border-radius: 18px;
+  padding: 11px 0;
+  font-weight: 600;
+  font-size: 1rem;
+  background: #ffffff;
+  color: #ff3467;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(255, 0, 79, 0.35);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.auth-primary-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 6px 18px rgba(255, 0, 79, 0.25);
+}
+
+.auth-primary-btn:disabled {
+  opacity: 0.7;
+  box-shadow: none;
+  cursor: default;
+}
+
+/* auth status + footer */
+.auth-status {
+  margin-top: 10px;
+  font-size: 0.86rem;
+  min-height: 18px;
+}
+
+.auth-status.success {
+  color: #e3ffe7;
+}
+
+.auth-status.error {
+  color: #ffe4e4;
+}
+
+.auth-footer-text {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.auth-link {
+  color: #fff;
+  font-weight: 600;
   text-decoration: underline;
 }
 
-/* --- Responsive Adjustments (Mobile-first, so this is for smaller screens) --- */
-@media (max-width: 600px) {
-  h1.title {
-    font-size: 2rem;
-  }
+/* =============================== */
+/*        SAFE PLACES PAGE         */
+/* =============================== */
 
-  .auth-form, .profile-form, .volunteer-form {
-    padding: 2rem 1rem;
-    margin-top: 0.5rem;
-  }
-
-  .sos-button, .stop-button {
-    width: 160px;
-    height: 160px;
-    font-size: 2.2rem;
-  }
+.safe-container {
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(to bottom, #ffbdd8, #ffcfe5, #ffeaf2);
+  padding-top: 70px;
+  padding-bottom: 90px; /* bottom nav space */
 }
 
-/* --- Add this to the bottom of App.css --- */
+.safe-title {
+  text-align: center;
+  font-size: 26px;
+  font-weight: 700;
+  color: hsl(0, 0%, 100%);
+  margin-bottom: 25px;
+}
 
-.fakecall-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: linear-gradient(180deg, #2a2a2a 0%, #121212 100%);
-  z-index: 100;
+.safe-input-box {
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 50px 20px;
-  box-sizing: border-box;
-  animation: fadeIn 0.3s ease-in-out;
+  justify-content: center;
+}
+
+.safe-input {
+  width: 90%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  background: #fff;
+  font-size: 16px;
+  box-shadow: 0 3px 8px rgba(255, 90, 140, 0.25);
+}
+
+.safe-btn {
+  width: 90%;
+  margin: 18px auto;
+  display: block;
+  padding: 14px;
+  background: #ff5f8a;
+  border: none;
+  color: white;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(255, 0, 90, 0.25);
+}
+
+.safe-error {
+  text-align: center;
+  color: red;
+  margin-top: 10px;
+}
+
+/* RESULT CARD */
+.safe-result-card {
+  width: 90%;
+  background: white;
+  margin: 20px auto;
+  padding: 18px;
+  border-radius: 18px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.safe-area {
+  font-size: 22px;
+  font-weight: bold;
+  color:black;
+}
+
+.safe-score-badge {
+  width: 90px;
+  margin: 12px auto;
+  padding: 10px;
+  border-radius: 50px;
+  font-size: 20px;
+  font-weight: 700;
+  color:white;
+}
+
+/* Colors */
+.safe-score-badge.green {
+  background: #4caf50;
+}
+.safe-score-badge.orange {
+  background: #ff9800;
+}
+.safe-score-badge.red {
+  background: #f44336;
+}
+
+.safe-message {
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  color:black;
+}
+
+/* DETAILS */
+.safe-detail-box {
+  text-align: left;
+  background: #f8f8f8;
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-top: 12px;
+  color:black;
+}
+
+.safe-detail-box ul {
+  list-style: none;
+  padding-left: 0;
+  font-size: 15px;
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-out;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.fakecall-caller-info {
+
+/* ==========================================================
+   PROFILE SCREEN
+========================================================== */
+
+.profile-screen {
+  padding-top: 80px;
+  padding-bottom: 40px;
+  justify-content: flex-start;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
 }
 
-.fakecall-avatar {
+.profile-card-pink {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  background: linear-gradient(180deg, #ff7ca3 0%, #ff5a85 85%);
+  border-radius: 40px;
+  padding: 26px 22px 20px;
+  box-shadow: 0 18px 40px rgba(255, 0, 79, 0.35);
+  color: #ffeef4;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.profile-avatar-circle {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  background: #ffd8e7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+}
+
+.profile-name {
+  margin: 4px 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.profile-id-text {
+  font-size: 0.85rem;
+  opacity: 0.92;
+}
+
+.profile-edit-form {
+  margin-top: 14px;
+  text-align: left;
+}
+
+/* menu card like right screenshot */
+.profile-menu-card {
+  width: 100%;
+  max-width: 360px;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 32px;
+  padding: 18px 18px 14px;
+  box-shadow: 0 12px 28px rgba(255, 170, 191, 0.7);
+  backdrop-filter: blur(12px);
+}
+
+.profile-menu-item {
+  width: 100%;
+  border: none;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  text-align: left;
+  font-size: 0.92rem;
+  color: #ff3a69;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.profile-menu-item.accent {
+  background: #ff3a69;
+  color: #ffeef4;
+}
+
+/* volunteer toggle */
+.profile-volunteer-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0 10px;
+  font-size: 0.9rem;
+  color: #ff3a69;
+}
+
+/* simple iOS-like switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 22px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #ffc5d7;
+  transition: 0.2s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  top: 3px;
+  background-color: white;
+  transition: 0.2s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #ff3a69;
+}
+
+input:checked + .slider:before {
+  transform: translateX(18px);
+}
+
+/* logout button */
+.profile-logout-btn {
+  width: 100%;
+  border: none;
+  background: #ffedf2;
+  color: #ff2758;
+  border-radius: 18px;
+  padding: 10px 0;
+  margin-top: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* =========================================
+   Periodic Safety Check section (Home)
+========================================= */
+.safety-section {
+  margin-top: 18px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #ffd6e4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.safety-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title-small {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: black;
+}
+
+.safety-caption {
+  font-size: 0.8rem;
+  color: grey;
+}
+
+.safeword-edit-btn {
+  align-self: flex-start;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: #fa498d;
+  color:white;
+  cursor: pointer;
+}
+
+/* If switch disabled, already handled via input:disabled, just soften */
+.switch input:disabled + .slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   Safety Modals
+========================================= */
+.safe-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.safe-modal {
+  width: 90%;
+  max-width: 360px;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 18px 16px 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+
+.safe-modal h3 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  color: #ff2758;
+}
+
+.safe-modal p {
+  margin: 4px 0 10px;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.safe-modal-input {
+  width: 100%;
+  border-radius: 16px;
+  border: none;
+  padding: 10px 12px;
+  background: #fff0f6;
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.safe-modal-input:focus {
+  outline: 2px solid #ff99ba;
+}
+
+.safe-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.safe-modal-btn {
+  border-radius: 999px;
+  border: none;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.safe-modal-btn.primary {
+  background: #ff3a69;
+  color: #ffffff;
+}
+
+.safe-modal-btn.secondary {
+  background: #ffe2ee;
+  color: #ff2a5b;
+}
+
+
+/* ================================
+   EMERGENCY CONTACTS PAGE
+================================ */
+
+.emg-shell {
+  min-height: 100vh;
+  background: linear-gradient(145deg, #ff9ac6 0%, #ff5f8a 50%, #ff83a8 100%);
+  padding: 16px 14px 24px;
+  box-sizing: border-box;
+}
+
+/* top bar */
+.emg-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.emg-title {
+  color: #ffeef4;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* white card */
+.emg-card {
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 16px 16px 18px;
+  box-shadow: 0 14px 40px rgba(255, 100, 140, 0.25);
+}
+
+/* list & rows */
+.emg-list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.emg-contact-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #fff4f8;
+  margin-bottom: 8px;
+}
+
+.emg-contact-name {
+  display: block;
+  font-weight: 600;
+  color: #ff2b60;
+}
+
+.emg-contact-phone {
+  font-size: 0.85rem;
+  color: #ff759b;
+}
+
+.emg-delete-btn {
+  border: none;
+  background: #ffe0ea;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: #ff2b60;
+}
+
+/* add contact block */
+.emg-add-block {
+  margin-top: 6px;
+  border-top: 1px dashed #ffd0e0;
+  padding-top: 10px;
+}
+
+.emg-input {
+  width: 100%;
+  border-radius: 18px;
+  border: 1px solid #ffd3e4;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.emg-add-btn {
+  width: 100%;
+  border: none;
+  border-radius: 18px;
+  padding: 9px 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: #ff4f7b;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(255, 0, 79, 0.35);
+}
+
+.emg-add-btn:disabled {
+  opacity: 0.7;
+  box-shadow: none;
+  cursor: default;
+}
+
+.emg-muted {
+  font-size: 0.9rem;
+  color: #ff7da3;
+  margin-bottom: 10px;
+}
+
+.emg-hint {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: #ff8dad;
+}
+
+
+/* ==========================================================
+   AI CHAT — PINK
+========================================================== */
+
+.chat-shell-pink {
+  min-height: 100vh;
+  width: 100%;
+  background: linear-gradient(150deg, #facfe0 0%, #f7ccd7 55%, #fc99b5 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header-pink {
+  padding: 18px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.3);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #ff2758;
+}
+
+.chat-title-pink {
+  color: #f72971;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.chat-messages-pink {
+  flex: 1;
+  padding: 4px 14px 80px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* chat bubbles */
+.chat-bubble {
+  max-width: 78%;
+  padding: 10px 14px;
+  margin: 6px 0 ;
+  margin-bottom: 4%;
+  border-radius: 16px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.chat-bubble.user {
+  margin-left: auto; 
+  background: rgba(244, 9, 107, 0.22);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.ai {
+  margin-right: auto;
+  background: #ffffff;
+  color: #727071;
+  border-bottom-left-radius: 4px;
+}
+
+/* input bar — centered like bottom nav */
+.chat-input-bar-pink {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 360px;
+  padding: 10px 12px 12px;
+  display: flex;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.chat-input-pink {
+  flex: 1;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  background: rgba(255, 255, 255, 0.96);
+  color: #ff2758;
+}
+
+.chat-input-pink::placeholder {
+  color: #ff8fb1;
+}
+
+.chat-input-pink:focus {
+  outline: none;
+}
+
+.chat-send-btn-pink {
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: #ff3a69;
+  color: #ffeef4;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* ==========================================================
+   SETTINGS PAGE — PINK THEME
+========================================================== */
+
+.settings-shell {
+  background: linear-gradient(150deg, #ff9ac6 0%, #ff5f8a 55%, #ff83a8 100%);
+  min-height: 100vh;
+  padding: 24px 18px 40px;
+  box-sizing: border-box;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: white;
+}
+
+.settings-card {
+  margin-top: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 28px;
+  padding: 18px;
+  border: none;
+  box-shadow: 0 10px 30px rgba(255, 0, 79, 0.25);
+}
+
+.settings-card h3 {
+  color: #ff1f55;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.settings-card p {
+  color: #ff5d8a;
+  font-size: 0.9rem;
+}
+
+/* ==========================================================
+   FAKE CALL — REAL iPHONE UI
+========================================================== */
+
+.fakecall-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #000000 0%, #0a0a0a 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+}
+
+.fakecall-screen {
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 80px 20px 60px;
+  text-align: center;
+  color: #fff;
+}
+
+/* Top caller info */
+.fakecall-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fakecall-avatar-large {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background-color: #555;
+  background: #1f1f1f;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  font-size: 3rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
-  font-weight: bold;
-  color: var(--text-light);
-  margin-bottom: 1.5rem;
+  margin-bottom: 18px;
 }
 
-.fakecall-name {
-  font-size: 2.5rem;
+.fakecall-name-large {
+  margin: 0;
+  font-size: 2.4rem;
   font-weight: 600;
-  color: var(--text-light);
-  margin-bottom: 0.5rem;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
 }
 
-.fakecall-status {
-  font-size: 1.2rem;
-  color: #aaa;
+.fakecall-status-text {
+  margin-top: 4px;
+  font-size: 1.1rem;
+  color: #cccccc;
 }
 
+/* Bottom call controls */
 .fakecall-actions {
   display: flex;
-  justify-content: space-around;
-  width: 100%;
-  max-width: 350px;
+  justify-content: center;
+  gap: 60px;
 }
 
-.fakecall-button {
+.fakecall-btn-group {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border: none;
-  background: none;
-  color: var(--text-light);
-  cursor: pointer;
-  font-size: 1rem;
 }
 
-.fakecall-button .icon {
-  width: 70px;
-  height: 70px;
+.fakecall-btn {
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
+  border: none;
+  font-size: 2rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.5rem;
-  font-size: 2rem;
-}
-
-.fakecall-decline {
-  background-color: #dc3545; /* Red */
-}
-
-.fakecall-accept {
-  background-color: #28a745; /* Green */
-}
-
-/* Button to trigger the fake call on App.js */
-.utility-button-row {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  width: 100%;
-  margin-top: 2rem;
-}
-
-.utility-button {
-  background-color: var(--surface-dark);
-  color: var(--text-light);
-  border: 1px solid var(--border-dark);
-  padding: 1rem;
-  border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.3s ease;
-  min-width: 140px;
-  text-align: center;
 }
 
-.utility-button:hover {
-  background-color: #333;
+/* iPhone colors */
+.fakecall-btn.decline {
+  background: #ff3b30; /* iOS red */
+  box-shadow: 0 6px 20px rgba(255, 59, 48, 0.4);
+}
+
+.fakecall-btn.accept {
+  background: #34c759; /* iOS green */
+  box-shadow: 0 6px 20px rgba(52, 199, 89, 0.4);
+}
+
+.fakecall-btn-group span {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #eaeaea;
+  letter-spacing: 0.3px;
+}
+
+/* Call accepted state */
+.fakecall-btn.endcall {
+  background: #ff3b30;
+  box-shadow: 0 6px 20px rgba(255, 59, 48, 0.25);
+}
+
+/* Animation Smoothness */
+.fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.slideUp {
+  animation: slideUp 0.35s ease-out;
+}
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================
+   HEADER — OPTION A STYLE (IMPROVED)
+========================================================== */
+
+.header-bg {
+  width: 100%;
+  max-width: 380px;
+  background: linear-gradient(145deg, #ff9ac6 0%, #ff5f8a 50%, #ff83a8 100%);
+  padding-bottom: 6px;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  box-shadow: 0 4px 18px rgba(255, 80, 130, 0.35);
+}
+
+/* Header content */
+.header-shell-pink {
+  width: 100%;
+  padding: 16px 18px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Top Row */
+.header-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-left-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.header-shield {
+  font-size: 1.2rem;
+}
+
+.header-brand-text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Right icons */
+.header-right-group {
+  display: flex;
+  gap: 8px;
+}
+
+.header-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.4);
+  color: #ff2d63;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Search bar like screenshot */
+.header-search-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 10px 14px;
+  border-radius: 30px;
+  box-shadow: 0 6px 20px rgba(255, 79, 123, 0.15);
+}
+
+.search-icon,
+.mic-icon {
+  font-size: 1rem;
+  opacity: 0.7;
+}
+
+.header-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 0.9rem;
+  margin: 0 10px;
+  color: #444;
+}
+
+.header-search-input:focus {
+  outline: none;
+}
+
+/* Menu */
+.header-menu-pink {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  padding: 8px 0;
+  border-radius: 16px;
+  border: 1px solid #ffd2e1;
+  margin-top: 6px;
+}
+
+.menu-item-pink {
+  padding: 10px 16px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-size: 0.9rem;
+  color: #ff3a69;
+  cursor: pointer;
+}
+
+.menu-item-pink.logout {
+  color: #ff2858;
+}
+
+/* ==========================================================
+   HOME PAGE — OPTION A LAYOUT (cleaned)
+========================================================== */
+
+/* Main page container - white rounded card */
+.app-container {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 34px;
+  margin: 0 auto;
+  margin-top:-8px; /* distance from header bottom */
+  padding: 22px 20px 140px; /* bottom space above nav */
+  box-shadow: 0 14px 40px rgba(255, 100, 140, 0.18);
+  box-sizing: border-box;
+}
+
+/* SOS Card (Option A big look) */
+.hero-card {
+  background: #ffeef4;
+  border: none;
+  box-shadow: none;
+  padding: 20px 20px 14px;
+  border-radius: 24px;
+}
+
+/* SOS top row */
+.hero-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Left text */
+.hero-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #222;
+}
+
+.hero-subtitle {
+  font-size: 1rem;
+  color: #666;
+  margin-top: 6px;
+  max-width: 85%;
+}
+
+/* RIGHT SIDE BIG SOS CIRCLE */
+.sos-button {
+  width: 110px;
+  height: 110px;
+  border-radius: 999px;
+  border: none !important;
+  background: linear-gradient(145deg, #ff8db3, #ff4f7b);
+  box-shadow: 0 10px 30px rgba(255, 80, 120, 0.35);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* Stop button same size as screenshot */
+.stop-button {
+  width: 110px;
+  height: 110px;
+  border-radius: 999px;
+  background: #bbb;
+  color: #fff;
+  border: none;
+}
+
+/* Status banner inside SOS card */
+.status-message {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: #ff2d63;
+  background: #ffd5e2;
+  font-weight: 500;
+}
+
+/* Feature Grid (bigger cards) */
+.feature-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.feature-card {
+  background: #fff;
+  border-radius: 22px;
+  padding: 16px;
+  border: 2px solid #ffe0ea;
+  box-shadow: none;
+  transition: 0.18s ease-in-out;
+}
+
+.feature-card:hover {
+  border-color: #ff5080;
+  transform: translateY(-2px);
+}
+
+/* Inside feature card */
+.feature-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #222;
+}
+
+.feature-subtitle {
+  font-size: 0.85rem;
+  color: #777;
+}
+
+.feature-icon-badge {
+  width: 40px;
+  height: 40px;
+  background: #ffe3ef;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff3a6d;
+  font-size: 1.2rem;
+}
+
+/* Pill tag */
+.feature-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-top: 10px;
+  background: #ffe7f0;
+  color: #ff3a69;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  border: none;
+}
+
+/* ==============================
+   Quick Contacts
+==============================*/
+
+.section-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #222;
+  margin-top: 24px;
+}
+
+.contacts-row {
+  margin-top: 10px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.contact-chip {
+  min-width: 120px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 2px solid #ffe0ea;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #222;
+}
+
+/* ==========================================================
+   BOTTOM NAV — iPhone-style glass
+========================================================== */
+
+.bottom-nav {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 360px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  padding: 12px 0 8px;
+  border-radius: 26px;
+  box-shadow: 0 6px 28px rgba(255, 80, 130, 0.25);
+  border: 1px solid #ffd5e3;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Each icon-item */
+.bottom-nav-item {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #777;
+  font-size: 0.8rem;
+  gap: 4px;
+  cursor: pointer;
+  transition: 0.18s ease-in-out;
+}
+
+/* Icon size */
+.bottom-nav-item span {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+/* ACTIVE STATE */
+.bottom-nav-item.active {
+  color: #ff4f7b;
+  font-weight: 600;
+  transform: translateY(-3px);
+}
+
+.bottom-nav-item.active span {
+  font-size: 1.4rem;
 }

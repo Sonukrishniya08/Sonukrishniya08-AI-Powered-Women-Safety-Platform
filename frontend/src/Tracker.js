@@ -1,60 +1,61 @@
-// src/Tracker.js
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { database } from "./firebase";
+import { ref, onValue } from "firebase/database";
+import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { database } from './firebase';
-import { ref, onValue } from 'firebase/database';
-import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
-
-const containerStyle = {
-  width: '100vw',
-  height: '100vh'
+const mapContainerStyle = {
+  width: "100vw",
+  height: "100vh",
 };
 
 function Tracker() {
-  // Get the session ID from the URL (e.g., /track/12345)
   const { sessionId } = useParams();
+  const navigate = useNavigate();
+
   const [currentPosition, setCurrentPosition] = useState(null);
 
-  // Load the Google Maps script
   const { isLoaded } = useJsApiLoader({
-    id: 'google-map-script',
-    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY
+    id: "google-map-script",
+    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY,
   });
 
   useEffect(() => {
-    // Path to the session data in Firebase
-    const sessionRef = ref(database, 'sessions/' + sessionId);
-
-    // Subscribe to data changes
-    const unsubscribe = onValue(sessionRef, (snapshot) => {
+    const sessionRef = ref(database, "sessions/" + sessionId);
+    const unsub = onValue(sessionRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
-        console.log("Received new location:", data);
         setCurrentPosition({ lat: data.lat, lng: data.lng });
       }
     });
-
-    // Clean up the subscription when the component unmounts
-    return () => {
-      unsubscribe();
-    };
-  }, [sessionId]); // Re-run effect if sessionId changes
+    return () => unsub();
+  }, [sessionId]);
 
   if (!isLoaded) {
-    return <div>Loading Map...</div>;
+    return <div className="loading-centered">Loading map...</div>;
   }
 
   return (
-    <GoogleMap
-      mapContainerStyle={containerStyle}
-      center={currentPosition || { lat: 28.6139, lng: 77.2090 }} // Default to a central location if no data yet
-      zoom={currentPosition ? 17 : 10} // Zoom in close if we have a position
-    >
-      {currentPosition && (
-        <Marker position={currentPosition} />
-      )}
-    </GoogleMap>
+    <div className="tracker-shell">
+      <div className="tracker-header">
+        <button className="back-btn" onClick={() => navigate("/app")}>
+          ←
+        </button>
+        <h3 className="tracker-title">Live Tracking</h3>
+      </div>
+
+      <GoogleMap
+        mapContainerStyle={mapContainerStyle}
+        center={currentPosition || { lat: 20.5937, lng: 78.9629 }}
+        zoom={currentPosition ? 17 : 5}
+        options={{
+          disableDefaultUI: true,
+          gestureHandling: "greedy",
+        }}
+      >
+        {currentPosition && <Marker position={currentPosition} />}
+      </GoogleMap>
+    </div>
   );
 }
 
